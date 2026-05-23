@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fractal Tree Generator - L-System & Recursion</title>
+  <meta name="description" content="再帰処理とL-Systemを用いた、スタイリッシュなフラクタルツリー自動生成シミュレーター。シンプルかつモダンなデザイン、風の揺らぎや成長アニメーションに対応。">
+  <!-- Google Fonts: Outfit for clean and modern typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark-slate">
+  <div id="app-container">
+    <!-- 左側: コントロールパネル -->
+    <aside id="control-panel">
+      <header class="panel-header">
+        <h1>FRACTAL TREE</h1>
+        <p class="subtitle">Recursive Growth Simulator</p>
+      </header>
+
+      <section class="control-group">
+        <button id="generate-btn" class="btn btn-primary" title="新しい木をランダム生成します">
+          <span class="btn-icon">✦</span> 木を自動生成
+        </button>
+      </section>
+
+      <!-- プリセット & テーマ -->
+      <section class="control-group">
+        <h2 class="group-title">プリセット & テーマ</h2>
+        <div class="control-row">
+          <label for="preset-select">プリセット</label>
+          <div class="select-wrapper">
+            <select id="preset-select">
+              <option value="cherry-blossom" selected>🌸 桜 (Cherry Blossom)</option>
+              <option value="pine">🌲 松 (Zen Pine)</option>
+              <option value="winter">❄️ 冬の裸木 (Winter Bare)</option>
+              <option value="mystic">🔮 ファンタジー (Mystic)</option>
+              <option value="symmetric">📐 幾何学対称 (Symmetric)</option>
+            </select>
+          </div>
+        </div>
+        <div class="control-row">
+          <label for="theme-select">カラーテーマ</label>
+          <div class="select-wrapper">
+            <select id="theme-select">
+              <option value="dark-slate" selected>Dark Slate</option>
+              <option value="midnight-blue">Midnight Blue</option>
+              <option value="monochrome-dark">Monochrome Dark</option>
+              <option value="monochrome-light">Monochrome Light</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- アニメーション設定 -->
+      <section class="control-group">
+        <h2 class="group-title">ダイナミック効果</h2>
+        <div class="toggle-row">
+          <label class="toggle-label" for="wind-toggle">
+            <span>🍃 風の揺らぎ (Wind Sway)</span>
+            <input type="checkbox" id="wind-toggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle-label" for="growth-toggle">
+            <span>🌱 成長アニメーション</span>
+            <input type="checkbox" id="growth-toggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- パラメータ調整スライダー -->
+      <section class="control-group scrollable-sliders">
+        <h2 class="group-title">パラメータ微調整</h2>
+
+        <!-- 再帰の深さ -->
+        <div class="slider-row">
+          <div class="slider-info">
+            <label for="param-depth">再帰の深さ (世代)</label>
+            <span id="val-depth" class="slider-value">8</span>
+          </div>
+          <input type="range" id="param-depth" min="1" max="11" step="1" value="8">
+        </div>
+
+        <!-- 分岐角度 -->
+        <div class="slider-row">
+          <div class="slider-info">
+            <label for="param-angle">分岐の角度</label>
+            <span id="val-angle" class="slider-value">25°</span>
+          </div>
+          <input type="range" id="param-angle" min="5" max="90" step="1" value="25">
+        </div>
+
+        <!-- 長さの縮小率 -->
+        <div class="slider-row">
+          <div class="slider-info">
+            <label for="param-scale">長さの減少率</label>
+            <span id="val-scale" class="slider-value">0.75</span>
+          </div>
+          <input type="range" id="param-scale" min="0.5" max="0.85" step="0.01" value="0.75">
+        </div>
+
+        <!-- 幹の太さ -->
+        <div class="slider-row">
+          <div class="slider-info">
+            <label for="param-thickness">幹の太さ</label>
+            <span id="val-thickness" class="slider-value">12px</span>
+          </div>
+          <input type="range" id="param-thickness" min="2" max="25" step="1" value="12">
+        </div>
+
+        <!-- ランダム度（揺らぎ） -->
+        <div class="slider-row">
+          <div class="slider-info">
+            <label for="param-randomness">ランダム揺らぎ</label>
+            <span id="val-randomness" class="slider-value">15%</span>
+          </div>
+          <input type="range" id="param-randomness" min="0" max="80" step="1" value="15">
+        </div>
+
+        <!-- 葉のサイズ -->
+        <div class="slider-row">
+          <div class="slider-info">
+            <label for="param-leaf-size">葉の大きさ</label>
+            <span id="val-leaf-size" class="slider-value">6px</span>
+          </div>
+          <input type="range" id="param-leaf-size" min="0" max="15" step="0.5" value="6">
+        </div>
+      </section>
+
+      <!-- 統計情報 / フッター -->
+      <footer id="stats-panel">
+        <div class="stat-item">
+          <span class="stat-label">描画された枝の数</span>
+          <span id="stat-branches" class="stat-value">---</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">再帰計算時間</span>
+          <span id="stat-time" class="stat-value">--- ms</span>
+        </div>
+        <div class="attribution">
+          &copy; 2026 Antigravity Fractal Engine
+        </div>
+      </footer>
+    </aside>
+
+    <!-- 右側: メイン描画エリア -->
+    <main id="canvas-container">
+      <!-- ヘルプテキストやオーバーレイ -->
+      <div id="interaction-hint">
+        <span>ドラッグで風の強さと向きを変化させられます</span>
+      </div>
+      <canvas id="tree-canvas"></canvas>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
